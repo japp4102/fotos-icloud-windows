@@ -1,0 +1,19 @@
+name: sintaxis
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $total = 0
+          foreach ($f in Get-ChildItem *.ps1) {
+            $e = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$e)
+            $e | ForEach-Object { Write-Host "$($f.Name): $_" }
+            $total += $e.Count
+          }
+          exit $total
